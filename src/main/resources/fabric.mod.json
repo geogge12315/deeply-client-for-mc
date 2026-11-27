@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "deepclient",
+  "version": "${version}",
+  "name": "Deeply Client",
+  "description": "Deeply Client v1.5 功能型客户端",
+  "authors": [],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.deepclient.DeepClient"]
+  },
+  "mixins": ["deepclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}

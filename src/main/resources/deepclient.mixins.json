@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.deepclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftClientMixin",
+    "ClientboundSetEntityMotionPacketMixin",
+    "LivingEntityMixin",
+    "TitleScreenMixin",
+    "OptionInstanceAccessor"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
