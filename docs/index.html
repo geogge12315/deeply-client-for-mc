@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deeply Client — Minecraft 1.21.11 功能型 Fabric 客户端</title>
+<meta name="description" content="Deeply Client：为 Minecraft 1.21.11 打造的功能型 Fabric 客户端，18 个中文模块、全中文 GUI、快捷键绑定与 HUD 可视化编辑。">
+<style>
+:root{
+  --bg:#0c0c12;
+  --bg-soft:#14141d;
+  --bg-card:#191922;
+  --line:#2a2a36;
+  --text:#ededee;
+  --muted:#8b8b96;
+  --accent:#dd4b39;
+  --accent-soft:rgba(221,75,57,.14);
+  --green:#4caf50;
+  --blue:#4fa3e3;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 500px at 78% -5%,rgba(221,75,57,.10),transparent 60%),
+    radial-gradient(700px 500px at 10% 30%,rgba(79,163,227,.06),transparent 60%);
+}
+.wrap{width:min(1120px,92vw);margin:0 auto;position:relative;z-index:1;}
+
+/* ---------- 导航 ---------- */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(12,12,18,.82);border-bottom:1px solid var(--line);}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px;text-decoration:none;color:var(--text);}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#dd4b39,#ff8a5c);display:grid;place-items:center;font-size:15px;box-shadow:0 4px 18px rgba(221,75,57,.35);}
+.nav-links{display:flex;gap:26px;align-items:center;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-btn{padding:8px 16px;border:1px solid var(--line);border-radius:8px;color:var(--text)!important;text-decoration:none;font-size:13px;transition:.2s;}
+.nav-btn:hover{border-color:var(--accent);background:var(--accent-soft);}
+.menu-toggle{display:none;background:none;border:0;color:var(--text);font-size:22px;cursor:pointer;}
+
+/* ---------- Hero ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;padding:90px 0 80px;}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border:1px solid var(--line);border-radius:99px;background:var(--bg-soft);font-size:13px;color:var(--muted);margin-bottom:24px;}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);font-style:normal;}
+h1{font-size:clamp(42px,6vw,68px);line-height:1.1;letter-spacing:-1.5px;font-weight:800;}
+h1 span{background:linear-gradient(95deg,#dd4b39,#ff9a6b);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{color:var(--muted);font-size:17px;margin:22px 0 30px;max-width:520px;}
+.tags{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:32px;}
+.tag{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:7px;color:var(--muted);background:var(--bg-soft);}
+.tag b{color:var(--text);font-weight:600;}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;transition:transform .15s,box-shadow .2s,background .2s;}
+.btn:hover{transform:translateY(-2px);}
+.btn-primary{background:linear-gradient(135deg,#dd4b39,#c23b2c);color:#fff;box-shadow:0 10px 28px rgba(221,75,57,.28);}
+.btn-primary:hover{box-shadow:0 14px 34px rgba(221,75,57,.42);}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--bg-soft);}
+.btn-ghost:hover{border-color:var(--accent);}
+
+.terminal{background:#111119;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.45);}
+.terminal-head{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-soft);}
+.dot{width:10px;height:10px;border-radius:50%;}
+.dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+.terminal-title{margin-left:8px;color:var(--muted);font-size:12px;}
+.terminal-body{padding:18px 20px;font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:13px;line-height:2;min-height:260px;}
+.t-dim{color:var(--muted)}.t-red{color:#ff7a68}.t-blue{color:#6db3f2}.t-green{color:#7fd18a}.t-white{color:#e8e8ef}
+
+/* ---------- 数据条 ---------- */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-soft);}
+.stats-inner{display:grid;grid-template-columns:repeat(4,1fr);padding:26px 0;}
+.stat{text-align:center;border-right:1px solid var(--line);}
+.stat:last-child{border:0;}
+.stat b{display:block;font-size:30px;font-weight:800;color:var(--text);}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:1px;}
+
+/* ---------- 区块通用 ---------- */
+section{padding:88px 0;}
+.sec-head{text-align:center;margin-bottom:48px;}
+.sec-head .kicker{font-size:12px;letter-spacing:3px;color:var(--accent);font-weight:700;text-transform:uppercase;}
+.sec-head h2{font-size:clamp(28px,4vw,42px);margin-top:10px;letter-spacing:-.5px;}
+.sec-head p{color:var(--muted);margin-top:12px;}
+
+/* ---------- 功能卡片 ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:border-color .2s,transform .2s;}
+.card:hover{border-color:rgba(221,75,57,.5);transform:translateY(-4px);}
+.card-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;background:var(--accent-soft);margin-bottom:18px;}
+.card h3{font-size:18px;margin-bottom:10px;}
+.card p{color:var(--muted);font-size:14px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
+.chip{font-size:11px;padding:4px 9px;border-radius:6px;background:var(--bg-soft);border:1px solid var(--line);color:#b9b9c4;}
+
+/* ---------- 亮点 ---------- */
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+.feature{display:flex;gap:18px;padding:24px;background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);}
+.feature .f-num{font-size:26px;font-weight:800;color:var(--accent);opacity:.75;min-width:44px;}
+.feature h3{font-size:16px;margin-bottom:6px;}
+.feature p{color:var(--muted);font-size:14px;}
+
+/* ---------- 安装步骤 ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s;}
+.step{position:relative;background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:24px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;}
+.step h3{margin:10px 0 8px;font-size:17px;}
+.step p{color:var(--muted);font-size:14px;}
+code.inline{background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:13px;color:var(--blue);}
+
+/* ---------- 命令表 ---------- */
+.cmdbox{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+.cmdbox table{width:100%;border-collapse:collapse;font-size:14px;}
+.cmdbox th,.cmdbox td{text-align:left;padding:14px 20px;border-bottom:1px solid var(--line);}
+.cmdbox th{background:var(--bg-soft);color:var(--muted);font-size:12px;letter-spacing:1px;}
+.cmdbox tr:last-child td{border-bottom:0;}
+.cmdbox td:first-child{font-family:ui-monospace,Consolas,monospace;color:var(--blue);white-space:nowrap;}
+.cmdbox td:last-child{color:var(--muted);}
+
+/* ---------- 下载 CTA ---------- */
+.download{background:linear-gradient(135deg,rgba(221,75,57,.13),rgba(221,75,57,.03));border:1px solid rgba(221,75,57,.28);border-radius:20px;padding:48px;text-align:center;}
+.download h2{font-size:32px;margin-bottom:12px;}
+.download p{color:var(--muted);margin-bottom:26px;}
+.download .btn{font-size:15px;padding:14px 28px;}
+.version{display:inline-block;margin-top:18px;font-size:12px;color:var(--muted);}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:13px;}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
+.foot-inner a{color:var(--muted);text-decoration:none;}
+.foot-inner a:hover{color:var(--accent);}
+
+/* ---------- 动画 ---------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:none;}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:36px;padding:60px 0 50px;}
+  .terminal-body{min-height:auto;}
+  .stats-inner{grid-template-columns:repeat(2,1fr);gap:20px;}
+  .stat:nth-child(2){border:0;}
+  .cards,.steps{grid-template-columns:1fr;}
+  .features{grid-template-columns:1fr;}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg-soft);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:16px 4vw;gap:14px;}
+  .nav-links.open{display:flex;}
+  .menu-toggle{display:block;}
+  section{padding:64px 0;}
+  .download{padding:34px 20px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#top"><span class="logo-mark">D</span> Deeply Client</a>
+      <div class="nav-links" id="navLinks">
+        <a href="#features">功能</a>
+        <a href="#highlights">亮点</a>
+        <a href="#install">安装</a>
+        <a href="#commands">命令</a>
+        <a class="nav-btn" href="https://github.com/geogge12315/deeply-client-for-mc" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <div class="wrap">
+    <div class="hero">
+      <div class="reveal">
+        <span class="badge"><i></i> Minecraft 1.21.11 · Fabric · 现已发布 v1.5.0</span>
+        <h1>更强、更轻、<span>全中文</span><br>的 Fabric 客户端</h1>
+        <p>Deeply Client 是为 Minecraft 1.21.11 打造的功能型 Fabric 客户端。18 个实用模块、中文图形界面、一键快捷键绑定与可视化 HUD 编辑——开箱即用。</p>
+        <div class="tags">
+          <span class="tag"><b>18</b> 个功能模块</span>
+          <span class="tag"><b>Java 21</b> 运行环境</span>
+          <span class="tag">Mojang <b>官方映射</b></span>
+          <span class="tag"><b>全中文</b> GUI / 命令</span>
+        </div>
+        <div class="buttons">
+          <a class="btn btn-primary" href="https://github.com/geogge12315/deeply-client-for-mc/releases/download/v1.5.0/deepclient-1.5.0.jar">↓ 下载 v1.5.0</a>
+          <a class="btn btn-ghost" href="https://github.com/geogge12315/deeply-client-for-mc" target="_blank" rel="noopener">查看源码 ⧉</a>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="terminal">
+          <div class="terminal-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="terminal-title">游戏内聊天 · 命令面板</span></div>
+          <div class="terminal-body">
+<div><span class="t-dim">&gt;</span> <span class="t-white">.dc help</span></div>
+<div><span class="t-red">命令列表：</span></div>
+<div><span class="t-blue">.dc list</span> <span class="t-dim">列出全部功能</span></div>
+<div><span class="t-blue">.dc toggle 杀戮光环</span> <span class="t-dim">切换功能开关</span></div>
+<div><span class="t-blue">.dc bind 飞行 k</span> <span class="t-dim">绑定快捷键</span></div>
+<div><span class="t-blue">.dc set 速度 倍率 2.0</span> <span class="t-dim">修改设置</span></div>
+<div><span class="t-blue">.dc wp add 基地</span> <span class="t-dim">添加路径点</span></div>
+<div><span class="t-blue">.dc hud</span> <span class="t-dim">打开 HUD 编辑器</span></div>
+<div><span class="t-green">✓ 全部回复均为中文</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据条 -->
+  <div class="stats">
+    <div class="wrap stats-inner">
+      <div class="stat"><b>18</b><span>功能模块</span></div>
+      <div class="stat"><b>1.21.11</b><span>游戏版本</span></div>
+      <div class="stat"><b>21</b><span>Java 版本</span></div>
+      <div class="stat"><b>0</b><span>登录与校验</span></div>
+    </div>
+  </div>
+
+  <!-- 功能 -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal"><div class="kicker">Features</div><h2>十八个模块，覆盖每一种玩法</h2><p>从战斗到移动，从渲染到自动化——全部在一个面板里。</p></div>
+      <div class="cards">
+        <div class="card reveal"><div class="card-icon">⚔</div><h3>战斗</h3><p>自动攻击与水晶爆破，操作更顺手。</p><div class="chips"><span class="chip">杀戮光环</span><span class="chip">自动扳机</span><span class="chip">反退速</span><span class="chip">水晶光环</span></div></div>
+        <div class="card reveal"><div class="card-icon">🪽</div><h3>移动</h3><p>飞行、疾跑、无摔落，走位随心所欲。</p><div class="chips"><span class="chip">自动疾跑</span><span class="chip">速度</span><span class="chip">无摔落</span><span class="chip">飞行</span><span class="chip">鞘翅飞行</span><span class="chip">自动行走</span></div></div>
+        <div class="card reveal"><div class="card-icon">👁</div><h3>渲染</h3><p>看得更清楚，画面由你掌控。</p><div class="chips"><span class="chip">全亮度</span><span class="chip">实体连线</span><span class="chip">实体透视</span><span class="chip">快速挥手</span></div></div>
+        <div class="card reveal"><div class="card-icon">🧍</div><h3>玩家</h3><p>自动处理重生与挂机状态。</p><div class="chips"><span class="chip">自动重生</span><span class="chip">防挂机</span></div></div>
+        <div class="card reveal"><div class="card-icon">🧰</div><h3>杂项</h3><p>连点与路径点，日常探索更省心。</p><div class="chips"><span class="chip">自动连点</span><span class="chip">路径点</span></div></div>
+        <div class="card reveal"><div class="card-icon">🌐</div><h3>服务器</h3><p>针对特定服务器的适配与提示。</p><div class="chips"><span class="chip">冬瓜服适配</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 亮点 -->
+  <section id="highlights">
+    <div class="wrap">
+      <div class="sec-head reveal"><div class="kicker">Why Deeply</div><h2>细节，决定手感</h2></div>
+      <div class="features">
+        <div class="feature reveal"><div class="f-num">01</div><div><h3>每个模块都能绑定快捷键</h3><p>右键模块进入设置，点一下“快捷键”再按键即可；面板右侧还会显示已绑定的键。</p></div></div>
+        <div class="feature reveal"><div class="f-num">02</div><div><h3>HUD 可视化编辑</h3><p>主面板右下角打开 HUD 编辑器，拖动移动、右键显隐，位置自动保存到配置文件。</p></div></div>
+        <div class="feature reveal"><div class="f-num">03</div><div><h3>全中文界面与命令</h3><p>模块名、设置项、通知、HUD、命令回复全部中文，英文名只作为配置键保留。</p></div></div>
+        <div class="feature reveal"><div class="f-num">04</div><div><h3>世界渲染一应俱全</h3><p>实体连线、透视方框与路径点标记，采用相机相对坐标绘制，稳定又清晰。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安装 -->
+  <section id="install">
+    <div class="wrap">
+      <div class="sec-head reveal"><div class="kicker">Get Started</div><h2>三步开始使用</h2><p>没有登录，没有校验——放进 mods 就能玩。</p></div>
+      <div class="steps">
+        <div class="step reveal"><h3>准备环境</h3><p>安装 Java 21、Fabric Loader ≥ 0.18.2，以及对应 1.21.11 的 Fabric API。</p></div>
+        <div class="step reveal"><h3>放入模组</h3><p>下载 <code class="inline">deepclient-1.5.0.jar</code>，放进游戏目录的 <code class="inline">mods</code> 文件夹。</p></div>
+        <div class="step reveal"><h3>打开面板</h3><p>进入游戏，按 <code class="inline">右 Shift</code> 打开 GUI；聊天框输入 <code class="inline">.dc help</code> 查看命令。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 命令 -->
+  <section id="commands">
+    <div class="wrap">
+      <div class="sec-head reveal"><div class="kicker">Commands</div><h2>常用命令速查</h2><p>默认前缀 <code class="inline">.dc</code>，可用 <code class="inline">.dc prefix</code> 修改。</p></div>
+      <div class="cmdbox reveal">
+        <table>
+          <thead><tr><th>命令</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td>.dc help</td><td>查看全部命令</td></tr>
+            <tr><td>.dc list</td><td>列出全部功能及开关状态</td></tr>
+            <tr><td>.dc toggle 飞行</td><td>开关指定功能（中英文名均可）</td></tr>
+            <tr><td>.dc bind 杀戮光环 k</td><td>为功能绑定快捷键（或“无”解绑）</td></tr>
+            <tr><td>.dc set 速度 倍率 2.0</td><td>修改设置项</td></tr>
+            <tr><td>.dc wp add 基地</td><td>添加路径点（默认当前坐标）</td></tr>
+            <tr><td>.dc save / .dc load</td><td>保存 / 读取配置</td></tr>
+            <tr><td>.dc hud</td><td>打开 HUD 编辑器</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section id="download">
+    <div class="wrap reveal">
+      <div class="download">
+        <h2>准备好了吗？</h2>
+        <p>下载最新版，几分钟内开启你的 Deeply Client 之旅。</p>
+        <div class="buttons" style="justify-content:center">
+          <a class="btn btn-primary" href="https://github.com/geogge12315/deeply-client-for-mc/releases/download/v1.5.0/deepclient-1.5.0.jar">↓ 下载 deepclient-1.5.0.jar</a>
+          <a class="btn btn-ghost" href="https://github.com/geogge12315/deeply-client-for-mc/releases">全部发行版 ⧉</a>
+        </div>
+        <span class="version">v1.5.0 · 130 KB · Minecraft 1.21.11 · Fabric</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div>© <span id="year">2026</span> Deeply Client · MIT License</div>
+    <div><a href="https://github.com/geogge12315/deeply-client-for-mc" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/geogge12315/deeply-client-for-mc/releases">Releases</a> · Made for Minecraft 1.21.11</div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+const toggle = document.getElementById('menuToggle');
+const links = document.getElementById('navLinks');
+toggle.addEventListener('click', () => links.classList.toggle('open'));
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
