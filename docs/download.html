@@ -25,9 +25,11 @@
       <h2>准备好了吗？</h2>
       <p>下载最新版，几分钟内开启你的 Deeply Client 之旅。</p>
       <div class="buttons" style="justify-content:center">
-        <a class="btn btn-primary" href="https://github.com/geogge12315/deeply-client-for-mc/releases/download/v1.6.0/deepclient-1.6.0.jar">↓ 下载 deepclient-1.6.0.jar</a>
+        <a class="btn btn-primary" href="https://github.com/geogge12315/deeply-client-for-mc/releases/download/v1.6.0/deepclient-1.6.0.jar">↓ GitHub 下载</a>
+        <a class="btn btn-ghost" href="https://www.guangyapan.com/s/1981221745584095327_anCRAr-RcJUmRG0B?code=vqur" target="_blank" rel="noopener">☁ 网盘下载</a>
         <a class="btn btn-ghost" href="https://github.com/geogge12315/deeply-client-for-mc/releases">全部发行版 ⧉</a>
       </div>
+      <div class="pwd-box">网盘提取码：<code>vqur</code> <button type="button" id="copyPwd">复制</button></div>
       <span class="version">v1.6.0 · 142 KB · Minecraft 1.21.11 · Fabric</span>
     </div>
   </div></section>
@@ -37,5 +39,16 @@
   <div><a href="https://github.com/geogge12315/deeply-client-for-mc" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/geogge12315/deeply-client-for-mc/releases">Releases</a> · Made for Minecraft 1.21.11</div>
 </div></footer>
 <script src="assets/common.js"></script>
+<script>
+document.getElementById('copyPwd').addEventListener('click', async function () {
+  try {
+    await navigator.clipboard.writeText('vqur');
+    this.textContent = '已复制';
+  } catch (e) {
+    this.textContent = '请手动复制';
+  }
+  setTimeout(() => { this.textContent = '复制'; }, 2000);
+});
+</script>
 </body>
 </html>
